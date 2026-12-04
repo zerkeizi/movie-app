@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Filmog.Api/Filmog.Api.csproj" />
+    <Project Path="src/Filmog.Domain/Filmog.Domain.csproj" />
+    <Project Path="src/Filmog.Infrastructure/Filmog.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Filmog.IntegrationTests/Filmog.IntegrationTests.csproj" />
+    <Project Path="tests/Filmog.UnitTests/Filmog.UnitTests.csproj" />
+  </Folder>
+</Solution>

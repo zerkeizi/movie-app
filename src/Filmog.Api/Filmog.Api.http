@@ -1,0 +1,5 @@
+@Filmog.Api_HostAddress = http://localhost:5080
+
+GET {{Filmog.Api_HostAddress}}/health
+
+###
