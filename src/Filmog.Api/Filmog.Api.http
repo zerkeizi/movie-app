@@ -3,3 +3,35 @@
 GET {{Filmog.Api_HostAddress}}/health
 
 ###
+
+# Cria a conta e já faz login (o cookie filmog_session é guardado pelo cliente HTTP do editor).
+POST {{Filmog.Api_HostAddress}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "ana@example.com",
+  "password": "Passw0rd!",
+  "username": "ana",
+  "displayName": "Ana Souza"
+}
+
+###
+
+# "login" aceita e-mail ou username.
+POST {{Filmog.Api_HostAddress}}/auth/login
+Content-Type: application/json
+
+{
+  "login": "ana",
+  "password": "Passw0rd!"
+}
+
+###
+
+GET {{Filmog.Api_HostAddress}}/auth/me
+
+###
+
+POST {{Filmog.Api_HostAddress}}/auth/logout
+
+###

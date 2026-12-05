@@ -2,7 +2,8 @@ using System.Net;
 
 namespace Filmog.IntegrationTests;
 
-public class HealthEndpointTests(FilmogApiFactory factory) : IClassFixture<FilmogApiFactory>
+[Collection(ApiCollection.Name)]
+public class HealthEndpointTests(FilmogApiFactory factory)
 {
     [Fact]
     public async Task Get_health_returns_healthy_when_database_is_reachable()
