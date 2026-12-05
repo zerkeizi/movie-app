@@ -10,7 +10,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
-        builder.ToTable("users");
+        // (O nome da tabela, "users", é definido no FilmogDbContext.)
 
         builder.Property(user => user.DisplayName)
             .HasMaxLength(DisplayName.MaxLength)
