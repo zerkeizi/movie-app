@@ -59,6 +59,7 @@ docker compose up -d db                       # sobe o PostgreSQL
 dotnet tool restore                           # instala as tools locais (dotnet-ef)
 dotnet build
 dotnet test                                   # exige o db do Compose no ar (usa o banco filmog_test)
+dotnet user-secrets set "Tmdb:AccessToken" "<token v4 da TMDB>" --project src/Filmog.Api  # 1x por máquina; sem ele a API não sobe
 dotnet run --project src/Filmog.Api
 dotnet ef migrations add <Nome> -p src/Filmog.Infrastructure -s src/Filmog.Api
 dotnet ef database update -p src/Filmog.Infrastructure -s src/Filmog.Api
