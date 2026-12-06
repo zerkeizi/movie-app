@@ -1,5 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
+using Filmog.Domain.Films;
+using Microsoft.Extensions.DependencyInjection;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
@@ -35,6 +37,7 @@ public class FilmEndpointsTests
     private static readonly object AlienDetailsJson = new
     {
         id = 348,
+        imdb_id = "tt0078748",
         title = "Alien, o Oitavo Passageiro",
         original_title = "Alien",
         release_date = "1979-05-25",
@@ -66,7 +69,7 @@ public class FilmEndpointsTests
         Assert.NotNull(response);
         Assert.Equal(2, response.TotalResults);
         var alien = response.Results[0];
-        Assert.Equal(348, alien.TmdbId);
+        Assert.Equal("348", alien.CatalogId);
         Assert.Equal("Alien, o Oitavo Passageiro", alien.Title);
         Assert.Equal("Alien", alien.OriginalTitle);
         Assert.Equal(1979, alien.ReleaseYear);
@@ -133,6 +136,33 @@ public class FilmEndpointsTests
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("tt0078748")] // id de outro catálogo
+    [InlineData("-5")]
+    public async Task Details_with_id_unknown_to_tmdb_returns_404_without_calling_it(string catalogId)
+    {
+        var response = await _factory.CreateClient().GetAsync($"/films/{catalogId}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Empty(_tmdb.LogEntries);
+    }
+
+    [Fact]
+    public async Task Catalog_port_is_served_by_the_tmdb_adapter()
+    {
+        _tmdb.Given(Request.Create().WithPath("/movie/348").UsingGet()).RespondWith(Json(AlienDetailsJson));
+
+        // Pedimos a PORTA ao container de DI, como a etapa 7 vai fazer; quem responde é o adaptador da TMDB.
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var catalog = scope.ServiceProvider.GetRequiredService<IFilmCatalog>();
+        var film = await catalog.GetAsync("348", CancellationToken.None);
+
+        Assert.NotNull(film);
+        Assert.Equal("348", film.CatalogId);
+        Assert.Equal("tt0078748", film.ImdbId);
+        Assert.Equal("https://image.tmdb.org/t/p/w342/alien.jpg", film.PosterUrl);
+    }
+
     [Fact]
     public async Task Search_recovers_when_tmdb_fails_once()
     {
@@ -163,19 +193,24 @@ public class FilmEndpointsTests
     public async Task Search_returns_503_when_tmdb_is_too_slow()
     {
         // Atraso maior que o timeout por tentativa configurado nos testes (200 ms).
-        _tmdb.Given(SearchRequest())
-            .RespondWith(Json(AlienSearchJson).WithDelay(TimeSpan.FromMilliseconds(500)));
+        var tmdbDelay = TimeSpan.FromMilliseconds(500);
+        _tmdb.Given(SearchRequest()).RespondWith(Json(AlienSearchJson).WithDelay(tmdbDelay));
 
         var response = await _factory.CreateClient().GetAsync("/films/search?query=alien");
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+
+        // Nossa API desistiu, mas o WireMock continua "respondendo" e só registra cada chamada no
+        // histórico quando termina. Sem esta espera, esses registros atrasados apareceriam no
+        // próximo teste (depois do Reset) e quebrariam os que conferem "a TMDB não foi chamada".
+        await Task.Delay(tmdbDelay + TimeSpan.FromMilliseconds(200));
     }
 
-    private sealed record SummaryDto(int TmdbId, string Title, string OriginalTitle, int? ReleaseYear, string? PosterUrl);
+    private sealed record SummaryDto(string CatalogId, string Title, string OriginalTitle, int? ReleaseYear, string? PosterUrl);
 
     private sealed record SearchDto(List<SummaryDto> Results, int Page, int TotalPages, int TotalResults);
 
     private sealed record DetailsDto(
-        int TmdbId, string Title, string OriginalTitle, int? ReleaseYear, string? PosterUrl,
+        string CatalogId, string Title, string OriginalTitle, int? ReleaseYear, string? PosterUrl,
         string? Overview, int? RuntimeMinutes, List<string> Genres);
 }

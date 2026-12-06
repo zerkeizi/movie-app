@@ -1,13 +1,12 @@
-using Filmog.Infrastructure.Tmdb;
+using Filmog.Domain.Films;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Extensions.Options;
 
 namespace Filmog.Api.Films;
 
 public static class FilmEndpoints
 {
     public const int MaxQueryLength = 100;
-    public const int MaxPage = 500; // limite da própria TMDB
+    public const int MaxPage = 500; // limite do catálogo atual (TMDB)
 
     public static IEndpointRouteBuilder MapFilmEndpoints(this IEndpointRouteBuilder app)
     {
@@ -15,18 +14,17 @@ public static class FilmEndpoints
         var group = app.MapGroup("/films").WithTags("Films");
 
         group.MapGet("/search", Search);
-        group.MapGet("/{tmdbId:int}", GetByTmdbId); // ":int" = só casa com números
+        group.MapGet("/{catalogId}", GetByCatalogId);
 
         return app;
     }
 
     // query e page vêm da query string (?query=alien&page=2); CancellationToken é o da requisição:
-    // se o usuário desistir (fechar a aba), a chamada à TMDB é cancelada junto.
+    // se o usuário desistir (fechar a aba), a chamada ao catálogo é cancelada junto.
     private static async Task<Results<Ok<FilmSearchResponse>, ValidationProblem>> Search(
         string? query,
         int? page,
-        TmdbClient tmdb,
-        IOptions<TmdbOptions> tmdbOptions,
+        IFilmCatalog catalog,
         CancellationToken cancellationToken)
     {
         var trimmedQuery = query?.Trim() ?? string.Empty;
@@ -46,39 +44,37 @@ public static class FilmEndpoints
             return TypedResults.ValidationProblem(errors);
         }
 
-        var result = await tmdb.SearchMoviesAsync(trimmedQuery, requestedPage, cancellationToken);
-        var options = tmdbOptions.Value;
+        var result = await catalog.SearchAsync(trimmedQuery, requestedPage, cancellationToken);
 
         return TypedResults.Ok(new FilmSearchResponse(
             result.Results
-                .Select(movie => new FilmSummaryResponse(
-                    movie.TmdbId, movie.Title, movie.OriginalTitle, movie.ReleaseYear, options.PosterUrl(movie.PosterPath)))
+                .Select(film => new FilmSummaryResponse(
+                    film.CatalogId, film.Title, film.OriginalTitle, film.ReleaseYear, film.PosterUrl))
                 .ToList(),
             result.Page,
             result.TotalPages,
             result.TotalResults));
     }
 
-    private static async Task<Results<Ok<FilmDetailsResponse>, NotFound>> GetByTmdbId(
-        int tmdbId,
-        TmdbClient tmdb,
-        IOptions<TmdbOptions> tmdbOptions,
+    private static async Task<Results<Ok<FilmDetailsResponse>, NotFound>> GetByCatalogId(
+        string catalogId,
+        IFilmCatalog catalog,
         CancellationToken cancellationToken)
     {
-        var movie = await tmdb.GetMovieAsync(tmdbId, cancellationToken);
-        if (movie is null)
+        var film = await catalog.GetAsync(catalogId, cancellationToken);
+        if (film is null)
         {
             return TypedResults.NotFound();
         }
 
         return TypedResults.Ok(new FilmDetailsResponse(
-            movie.TmdbId,
-            movie.Title,
-            movie.OriginalTitle,
-            movie.ReleaseYear,
-            tmdbOptions.Value.PosterUrl(movie.PosterPath),
-            movie.Overview,
-            movie.RuntimeMinutes,
-            movie.Genres));
+            film.CatalogId,
+            film.Title,
+            film.OriginalTitle,
+            film.ReleaseYear,
+            film.PosterUrl,
+            film.Overview,
+            film.RuntimeMinutes,
+            film.Genres));
     }
 }

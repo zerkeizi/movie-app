@@ -88,14 +88,25 @@ namespace Filmog.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("CatalogId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("catalog_id");
+
+                    b.Property<string>("ImdbId")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("imdb_id");
+
                     b.Property<string>("OriginalTitle")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("original_title");
 
-                    b.Property<string>("PosterPath")
+                    b.Property<string>("PosterUrl")
                         .HasColumnType("text")
-                        .HasColumnName("poster_path");
+                        .HasColumnName("poster_url");
 
                     b.Property<int?>("ReleaseYear")
                         .HasColumnType("integer")
@@ -106,16 +117,12 @@ namespace Filmog.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("title");
 
-                    b.Property<int>("TmdbId")
-                        .HasColumnType("integer")
-                        .HasColumnName("tmdb_id");
-
                     b.HasKey("Id")
                         .HasName("pk_films");
 
-                    b.HasIndex("TmdbId")
+                    b.HasIndex("CatalogId")
                         .IsUnique()
-                        .HasDatabaseName("ix_films_tmdb_id");
+                        .HasDatabaseName("ix_films_catalog_id");
 
                     b.ToTable("films", (string)null);
                 });

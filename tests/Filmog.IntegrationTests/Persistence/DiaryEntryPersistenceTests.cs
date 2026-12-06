@@ -78,7 +78,7 @@ public class DiaryEntryPersistenceTests(FilmogApiFactory factory)
     public async Task Undated_entries_for_different_films_are_allowed()
     {
         var (userId, filmId) = await SeedUserAndFilm();
-        var otherFilm = Film.Create(NewTmdbId(), "Aliens", "Aliens", 1986, null);
+        var otherFilm = Film.Create(NewCatalogId(), null, "Aliens", "Aliens", 1986, null);
         await Save(otherFilm);
 
         await Save(DiaryEntry.Create(userId, filmId, WatchDate.Unknown, null, null, DateTimeOffset.UtcNow));
@@ -86,21 +86,21 @@ public class DiaryEntryPersistenceTests(FilmogApiFactory factory)
     }
 
     [Fact]
-    public async Task Film_tmdb_id_is_unique()
+    public async Task Film_catalog_id_is_unique()
     {
-        var tmdbId = NewTmdbId();
-        await Save(Film.Create(tmdbId, "Alien", "Alien", 1979, null));
+        var catalogId = NewCatalogId();
+        await Save(Film.Create(catalogId, null, "Alien", "Alien", 1979, null));
 
         var exception = await Assert.ThrowsAsync<DbUpdateException>(
-            () => Save(Film.Create(tmdbId, "Alien (cópia)", "Alien", 1979, null)));
+            () => Save(Film.Create(catalogId, null, "Alien (cópia)", "Alien", 1979, null)));
 
         Assert.Equal(PostgresErrorCodes.UniqueViolation, Assert.IsType<PostgresException>(exception.InnerException).SqlState);
     }
 
     // ---------- helpers ----------
 
-    // Aleatório porque o banco filmog_test guarda os dados entre execuções e tmdb_id é único.
-    private static int NewTmdbId() => Random.Shared.Next(1, int.MaxValue);
+    // Aleatório porque o banco filmog_test guarda os dados entre execuções e catalog_id é único.
+    private static string NewCatalogId() => Guid.NewGuid().ToString("N");
 
     private async Task<(Guid UserId, Guid FilmId)> SeedUserAndFilm()
     {
@@ -112,7 +112,7 @@ public class DiaryEntryPersistenceTests(FilmogApiFactory factory)
         var result = await userManager.CreateAsync(user);
         Assert.True(result.Succeeded);
 
-        var film = Film.Create(NewTmdbId(), "Alien", "Alien", 1979, "/poster.jpg");
+        var film = Film.Create(NewCatalogId(), "tt0078748", "Alien", "Alien", 1979, "https://image.tmdb.org/t/p/w342/poster.jpg");
         await Save(film);
 
         return (user.Id, film.Id);

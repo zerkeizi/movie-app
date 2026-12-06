@@ -2,6 +2,7 @@ using Filmog.Api.Auth;
 using Filmog.Api.Errors;
 using Filmog.Api.Films;
 using Filmog.Api.Social;
+using Filmog.Domain.Films;
 using Filmog.Infrastructure.Identity;
 using Filmog.Infrastructure.Persistence;
 using Filmog.Infrastructure.Tmdb;
@@ -20,7 +21,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainValidationExceptionHandler>();
 builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();
-builder.Services.AddExceptionHandler<TmdbUnavailableExceptionHandler>();
+builder.Services.AddExceptionHandler<CatalogUnavailableExceptionHandler>();
 
 // JSON com campo obrigatório ausente ou null (num tipo não-nulo) é rejeitado, em vez de chegar null no endpoint.
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -92,7 +93,7 @@ builder.Services.AddAuthorization();
 // o que permite controlar "agora" nos testes.
 builder.Services.AddSingleton(TimeProvider.System);
 
-// ---------- TMDB ----------
+// ---------- Catálogo de filmes (hoje, a TMDB) ----------
 
 // Options pattern: a seção "Tmdb" vira um TmdbOptions validado. Se faltar algo (ex.: o token),
 // a aplicação não sobe — melhor falhar no deploy do que na primeira busca de um usuário.
@@ -101,8 +102,10 @@ builder.Services.AddOptions<TmdbOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+// Raiz de composição: o ÚNICO lugar que sabe que o IFilmCatalog é a TMDB. Trocar de fornecedor
+// = escrever outro adaptador e mudar esta linha (ADR 0006).
 // Typed client: o IHttpClientFactory cria e recicla os HttpClient (nunca "new HttpClient()" por chamada).
-builder.Services.AddHttpClient<TmdbClient>((serviceProvider, client) =>
+builder.Services.AddHttpClient<IFilmCatalog, TmdbFilmCatalog>((serviceProvider, client) =>
     {
         var options = serviceProvider.GetRequiredService<IOptions<TmdbOptions>>().Value;
         client.BaseAddress = options.BaseUrl;

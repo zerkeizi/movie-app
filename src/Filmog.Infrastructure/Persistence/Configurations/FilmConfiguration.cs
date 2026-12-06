@@ -10,6 +10,9 @@ internal sealed class FilmConfiguration : IEntityTypeConfiguration<Film>
     {
         builder.ToTable("films");
 
-        builder.HasIndex(film => film.TmdbId).IsUnique();
+        builder.Property(film => film.CatalogId).HasMaxLength(Film.CatalogIdMaxLength);
+        builder.Property(film => film.ImdbId).HasMaxLength(Film.ImdbIdMaxLength);
+
+        builder.HasIndex(film => film.CatalogId).IsUnique();
     }
 }

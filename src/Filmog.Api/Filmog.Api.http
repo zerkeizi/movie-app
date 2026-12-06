@@ -45,7 +45,7 @@ DELETE {{Filmog.Api_HostAddress}}/users/bia/follow
 
 ###
 
-# Filmes (públicos). Exigem Tmdb:AccessToken válido no user-secrets.
+# Filmes (públicos). Exigem Tmdb:AccessToken válido no user-secrets. O id é o catalogId (hoje, o id da TMDB).
 GET {{Filmog.Api_HostAddress}}/films/search?query=alien&page=1
 
 ###
