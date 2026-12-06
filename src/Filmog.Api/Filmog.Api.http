@@ -44,3 +44,12 @@ PUT {{Filmog.Api_HostAddress}}/users/bia/follow
 DELETE {{Filmog.Api_HostAddress}}/users/bia/follow
 
 ###
+
+# Filmes (públicos). Exigem Tmdb:AccessToken válido no user-secrets.
+GET {{Filmog.Api_HostAddress}}/films/search?query=alien&page=1
+
+###
+
+GET {{Filmog.Api_HostAddress}}/films/348
+
+###

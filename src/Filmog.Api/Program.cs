@@ -1,8 +1,11 @@
 using Filmog.Api.Auth;
 using Filmog.Api.Errors;
+using Filmog.Api.Films;
 using Filmog.Api.Social;
 using Filmog.Infrastructure.Identity;
 using Filmog.Infrastructure.Persistence;
+using Filmog.Infrastructure.Tmdb;
+using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +20,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainValidationExceptionHandler>();
 builder.Services.AddExceptionHandler<BadRequestExceptionHandler>();
+builder.Services.AddExceptionHandler<TmdbUnavailableExceptionHandler>();
 
 // JSON com campo obrigatório ausente ou null (num tipo não-nulo) é rejeitado, em vez de chegar null no endpoint.
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -88,6 +92,26 @@ builder.Services.AddAuthorization();
 // o que permite controlar "agora" nos testes.
 builder.Services.AddSingleton(TimeProvider.System);
 
+// ---------- TMDB ----------
+
+// Options pattern: a seção "Tmdb" vira um TmdbOptions validado. Se faltar algo (ex.: o token),
+// a aplicação não sobe — melhor falhar no deploy do que na primeira busca de um usuário.
+builder.Services.AddOptions<TmdbOptions>()
+    .BindConfiguration(TmdbOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+// Typed client: o IHttpClientFactory cria e recicla os HttpClient (nunca "new HttpClient()" por chamada).
+builder.Services.AddHttpClient<TmdbClient>((serviceProvider, client) =>
+    {
+        var options = serviceProvider.GetRequiredService<IOptions<TmdbOptions>>().Value;
+        client.BaseAddress = options.BaseUrl;
+        client.DefaultRequestHeaders.Authorization = new("Bearer", options.AccessToken);
+    })
+    // Retentativas com backoff exponencial + jitter, timeout por tentativa, timeout total e circuit breaker.
+    // Os tempos vêm da configuração (Tmdb:Resilience) para que os testes usem valores curtos.
+    .AddStandardResilienceHandler(builder.Configuration.GetSection("Tmdb:Resilience"));
+
 var app = builder.Build();
 
 // ---------- Pipeline HTTP (a ordem importa) ----------
@@ -105,5 +129,6 @@ app.UseAuthorization();  // aplica o RequireAuthorization() dos endpoints
 app.MapHealthChecks("/health");
 app.MapAuthEndpoints();
 app.MapFollowEndpoints();
+app.MapFilmEndpoints();
 
 app.Run();

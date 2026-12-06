@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <PropertyGroup>
+    <!-- Identifica a pasta de segredos locais (~/.microsoft/usersecrets/<id>/), fora do repositório. -->
+    <UserSecretsId>f824497c-d608-4be6-87cc-5b97bc3db2c0</UserSecretsId>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
