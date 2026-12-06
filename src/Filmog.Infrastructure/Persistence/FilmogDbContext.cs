@@ -1,5 +1,6 @@
 using Filmog.Domain.Diary;
 using Filmog.Domain.Films;
+using Filmog.Domain.Social;
 using Filmog.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -12,6 +13,7 @@ public sealed class FilmogDbContext(DbContextOptions<FilmogDbContext> options)
 {
     public DbSet<Film> Films => Set<Film>();
     public DbSet<DiaryEntry> DiaryEntries => Set<DiaryEntry>();
+    public DbSet<Follow> Follows => Set<Follow>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

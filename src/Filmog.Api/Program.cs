@@ -1,5 +1,6 @@
 using Filmog.Api.Auth;
 using Filmog.Api.Errors;
+using Filmog.Api.Social;
 using Filmog.Infrastructure.Identity;
 using Filmog.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -83,6 +84,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddAuthorization();
 
+// Relógio injetável: os endpoints pedem TimeProvider em vez de chamar DateTimeOffset.UtcNow,
+// o que permite controlar "agora" nos testes.
+builder.Services.AddSingleton(TimeProvider.System);
+
 var app = builder.Build();
 
 // ---------- Pipeline HTTP (a ordem importa) ----------
@@ -99,5 +104,6 @@ app.UseAuthorization();  // aplica o RequireAuthorization() dos endpoints
 
 app.MapHealthChecks("/health");
 app.MapAuthEndpoints();
+app.MapFollowEndpoints();
 
 app.Run();

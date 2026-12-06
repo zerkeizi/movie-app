@@ -1,32 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
+using static Filmog.IntegrationTests.TestUsers;
 
 namespace Filmog.IntegrationTests.Auth;
 
 [Collection(ApiCollection.Name)]
 public class AuthEndpointsTests(FilmogApiFactory factory)
 {
-    private const string ValidPassword = "Passw0rd!";
-
     // Cada client tem seu próprio "pote" de cookies: um client = um navegador.
     private HttpClient NewClient() => factory.CreateClient();
-
-    // Dados únicos por teste, já que todos compartilham o banco filmog_test.
-    private static (string Email, string Username) UniqueUser()
-    {
-        var suffix = Guid.NewGuid().ToString("N")[..8];
-        return ($"{suffix}@test.local", $"u_{suffix}");
-    }
-
-    private static Task<HttpResponseMessage> Register(
-        HttpClient client, string email, string username, string password = ValidPassword) =>
-        client.PostAsJsonAsync("/auth/register", new
-        {
-            email,
-            password,
-            username,
-            displayName = "Pessoa de Teste",
-        });
 
     [Fact]
     public async Task Register_creates_user_and_signs_in()
@@ -34,7 +16,7 @@ public class AuthEndpointsTests(FilmogApiFactory factory)
         var client = NewClient();
         var (email, username) = UniqueUser();
 
-        var response = await Register(client, email, username);
+        var response = await RegisterAsync(client, email, username);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var setCookie = Assert.Single(response.Headers.GetValues("Set-Cookie"));
@@ -52,9 +34,9 @@ public class AuthEndpointsTests(FilmogApiFactory factory)
     public async Task Register_rejects_username_taken_with_different_case()
     {
         var (email, username) = UniqueUser();
-        await Register(NewClient(), email, username);
+        await RegisterAsync(NewClient(), email, username);
 
-        var response = await Register(NewClient(), "other_" + email, username.ToUpperInvariant());
+        var response = await RegisterAsync(NewClient(), "other_" + email, username.ToUpperInvariant());
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -63,9 +45,9 @@ public class AuthEndpointsTests(FilmogApiFactory factory)
     public async Task Register_rejects_duplicate_email()
     {
         var (email, username) = UniqueUser();
-        await Register(NewClient(), email, username);
+        await RegisterAsync(NewClient(), email, username);
 
-        var response = await Register(NewClient(), email, username + "x");
+        var response = await RegisterAsync(NewClient(), email, username + "x");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -75,7 +57,7 @@ public class AuthEndpointsTests(FilmogApiFactory factory)
     {
         var (email, _) = UniqueUser();
 
-        var response = await Register(NewClient(), email, "joão silva");
+        var response = await RegisterAsync(NewClient(), email, "joão silva");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDto>();
@@ -88,7 +70,7 @@ public class AuthEndpointsTests(FilmogApiFactory factory)
     {
         var (email, username) = UniqueUser();
 
-        var response = await Register(NewClient(), email, username, password: "fraca");
+        var response = await RegisterAsync(NewClient(), email, username, password: "fraca");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -113,7 +95,7 @@ public class AuthEndpointsTests(FilmogApiFactory factory)
     public async Task Login_accepts_email_or_username(bool useEmail)
     {
         var (email, username) = UniqueUser();
-        await Register(NewClient(), email, username);
+        await RegisterAsync(NewClient(), email, username);
         var client = NewClient();
 
         var response = await client.PostAsJsonAsync("/auth/login", new
@@ -131,7 +113,7 @@ public class AuthEndpointsTests(FilmogApiFactory factory)
     public async Task Login_rejects_wrong_password()
     {
         var (email, username) = UniqueUser();
-        await Register(NewClient(), email, username);
+        await RegisterAsync(NewClient(), email, username);
 
         var response = await NewClient().PostAsJsonAsync("/auth/login", new { login = email, password = "Wr0ng!pass" });
 
@@ -153,7 +135,7 @@ public class AuthEndpointsTests(FilmogApiFactory factory)
     {
         var client = NewClient();
         var (email, username) = UniqueUser();
-        await Register(client, email, username);
+        await RegisterAsync(client, email, username);
 
         var logout = await client.PostAsync("/auth/logout", content: null);
         var me = await client.GetAsync("/auth/me");

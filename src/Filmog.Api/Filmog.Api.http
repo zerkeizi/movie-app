@@ -35,3 +35,12 @@ GET {{Filmog.Api_HostAddress}}/auth/me
 POST {{Filmog.Api_HostAddress}}/auth/logout
 
 ###
+
+# Seguir / deixar de seguir (exige estar logado). Ambos idempotentes: 204 sempre.
+PUT {{Filmog.Api_HostAddress}}/users/bia/follow
+
+###
+
+DELETE {{Filmog.Api_HostAddress}}/users/bia/follow
+
+###
