@@ -6,9 +6,13 @@ Diário de filmes: usuários registram cada vez que assistem a um filme, dão no
 
 ### Filmes
 
+**Catalog** (Catálogo):
+A fonte externa de onde vêm os filmes e seus dados (hoje, a TMDB). O Filmog não mantém um catálogo próprio: busca nele e guarda só o mínimo dos filmes registrados.
+_Evite_: TMDB (quando se fala do conceito, e não do fornecedor), provider, API de filmes
+
 **Film** (Filme):
-Um filme do catálogo da TMDB que já foi registrado por pelo menos um usuário no Filmog, identificado pelo seu id na TMDB.
-_Evite_: Movie, título, obra
+Um filme do Catalog que já foi registrado por pelo menos um usuário no Filmog, identificado pelo seu **Catalog Id**, o id dele no Catalog.
+_Evite_: Movie, título, obra, Tmdb Id (para o Catalog Id)
 
 ### Diário
 

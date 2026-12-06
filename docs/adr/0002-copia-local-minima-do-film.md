@@ -5,3 +5,5 @@ Guardamos localmente só o necessário para mostrar Diary, Feed e perfil sem dep
 ## Consequences
 
 Os dados locais podem ficar desatualizados em relação à TMDB, por exemplo com uma tradução nova do título ou um pôster trocado. Isso foi aceito no v1.
+
+> Os campos guardados foram atualizados pelo [ADR 0006](0006-catalogo-de-filmes-atras-de-uma-porta.md): o id da TMDB virou `catalog_id`, o caminho do pôster virou `poster_url` (URL completa) e entrou o `imdb_id`.
