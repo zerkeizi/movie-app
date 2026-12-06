@@ -5,3 +5,7 @@ Todas as entidades usam `Guid` como chave primária, gerado no Domain com `Guid.
 ## Consequences
 
 O `TmdbId` do Film é uma coluna única separada, e não a chave primária, para que o modelo não fique amarrado aos ids da TMDB.
+
+## Exceção: tabelas de relação
+
+Uma relação identificada apenas pelo próprio par, sem dados ou vida próprios (como `follows`, a "tabela pivot" entre dois usuários), usa **chave primária composta** com as duas FKs, e não tem coluna id. Um id não teria uso: nenhuma rota nem tabela aponta para a relação, e um índice único no par seria necessário de qualquer forma. A PK composta já entrega a identidade e a unicidade. Se um dia a relação virar um recurso por conta própria (referenciada por outra tabela ou exposta em uma URL), ela passa a ter um Guid v7 como as demais entidades.
