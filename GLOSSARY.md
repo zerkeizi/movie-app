@@ -33,6 +33,10 @@ _Evite_: Histórico, log, timeline
 Um Diary Entry que não é o primeiro, na ordem do Diary, de um usuário para aquele filme. É sempre calculado a partir dos outros registros, e nunca é declarado pelo usuário.
 _Evite_: Reassistido, revisto, repeat
 
+**Films This Year** (Filmes no ano):
+Quantos filmes diferentes um usuário assistiu no ano corrente, segundo os Watch Dates do seu Diary. Um filme visto várias vezes no ano conta uma vez, e registros sem Watch Date não entram.
+_Evite_: registros do ano, assistidos no ano (quando se quer dizer registros)
+
 **Rating** (Nota):
 Avaliação opcional de 0,5 a 5 estrelas, em passos de meia estrela, dada em um Diary Entry.
 _Evite_: Rate, score, estrelas
