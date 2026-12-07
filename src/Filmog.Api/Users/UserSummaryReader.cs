@@ -32,6 +32,24 @@ public sealed class UserSummaryReader(FilmogDbContext dbContext)
             select new UserRow(user.Id, user.UserName!, user.DisplayName),
             page, viewerId, cancellationToken);
 
+    /// <summary>
+    /// Quem o visitante segue e já registrou o filme, cada pessoa uma vez só (mesmo com Rewatch),
+    /// de quem registrou mais recentemente para quem registrou há mais tempo.
+    /// </summary>
+    public Task<PagedResponse<UserSummaryResponse>> GetFollowingWhoWatchedAsync(
+        Guid viewerId, string catalogId, PageQuery page, CancellationToken cancellationToken) =>
+        ToPageAsync(
+            from entry in dbContext.DiaryEntries
+            join film in dbContext.Films on entry.FilmId equals film.Id
+            join user in dbContext.Users on entry.UserId equals user.Id
+            where film.CatalogId == catalogId
+                && dbContext.Follows.Any(follow => follow.FollowerId == viewerId && follow.FolloweeId == entry.UserId)
+            // GROUP BY usuário: várias linhas (um registro por vez assistida) viram uma por pessoa.
+            group entry by new { user.Id, user.UserName, user.DisplayName } into byUser
+            orderby byUser.Max(entry => entry.CreatedAt) descending, byUser.Key.Id
+            select new UserRow(byUser.Key.Id, byUser.Key.UserName!, byUser.Key.DisplayName),
+            page, viewerId, cancellationToken);
+
     /// <param name="usernamePrefix">Já normalizado (minúsculas, sem espaços).</param>
     public Task<PagedResponse<UserSummaryResponse>> SearchAsync(
         string usernamePrefix, PageQuery page, Guid? viewerId, CancellationToken cancellationToken) =>

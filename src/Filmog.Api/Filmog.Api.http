@@ -104,3 +104,17 @@ GET {{Filmog.Api_HostAddress}}/users/ana_souza/following
 GET {{Filmog.Api_HostAddress}}/users?query=ana
 
 ###
+
+# Feed: registros de quem eu sigo, do mais recentemente criado ao mais antigo (exige login).
+GET {{Filmog.Api_HostAddress}}/feed?page=1&pageSize=20
+
+###
+
+# Página do filme, dados do Filmog (exigem login; não consultam a TMDB).
+GET {{Filmog.Api_HostAddress}}/films/348/my-entries
+
+###
+
+GET {{Filmog.Api_HostAddress}}/films/348/following-watched
+
+###

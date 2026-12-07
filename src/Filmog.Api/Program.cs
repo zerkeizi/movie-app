@@ -1,6 +1,7 @@
 using Filmog.Api.Auth;
 using Filmog.Api.Diary;
 using Filmog.Api.Errors;
+using Filmog.Api.Feed;
 using Filmog.Api.Films;
 using Filmog.Api.Social;
 using Filmog.Api.Users;
@@ -145,5 +146,6 @@ app.MapFollowEndpoints();
 app.MapFilmEndpoints();
 app.MapDiaryEndpoints();
 app.MapUserEndpoints();
+app.MapFeedEndpoints();
 
 app.Run();

@@ -16,9 +16,13 @@ public sealed record DiaryFilmResponse(string CatalogId, string Title, int? Rele
 public sealed record DiaryEntryResponse(
     Guid Id,
     string Username,
+    string DisplayName,
     DiaryFilmResponse Film,
     WatchDateDto WatchDate,
     decimal? Rating,
     string? Review,
     bool IsRewatch,
     DateTimeOffset CreatedAt);
+
+/// <summary>Os registros de quem está vendo para um filme (página do filme) e a sua Current Rating.</summary>
+public sealed record MyFilmEntriesResponse(decimal? CurrentRating, IReadOnlyList<DiaryEntryResponse> Entries);

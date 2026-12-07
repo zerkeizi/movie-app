@@ -1,3 +1,8 @@
+using System.Security.Claims;
+using Filmog.Api.Auth;
+using Filmog.Api.Common;
+using Filmog.Api.Diary;
+using Filmog.Api.Users;
 using Filmog.Domain.Films;
 using Microsoft.AspNetCore.Http.HttpResults;
 
@@ -15,6 +20,11 @@ public static class FilmEndpoints
 
         group.MapGet("/search", Search);
         group.MapGet("/{catalogId}", GetByCatalogId);
+
+        // Os dados do Filmog na página do filme. Ficam separados dos detalhes do Catalog: se a TMDB
+        // cair, estes continuam respondendo (não consultam o Catalog).
+        group.MapGet("/{catalogId}/my-entries", GetMyEntries).RequireAuthorization();
+        group.MapGet("/{catalogId}/following-watched", GetFollowingWhoWatched).RequireAuthorization();
 
         return app;
     }
@@ -76,5 +86,27 @@ public static class FilmEndpoints
             film.Overview,
             film.RuntimeMinutes,
             film.Genres));
+    }
+
+    /// <summary>Meus registros do filme (se houver algum, o front mostra "Rewatch") e minha nota atual.</summary>
+    private static async Task<Ok<MyFilmEntriesResponse>> GetMyEntries(
+        string catalogId, ClaimsPrincipal principal, DiaryEntryReader reader, CancellationToken cancellationToken) =>
+        // Filme que ninguém registrou: { currentRating: null, entries: [] }, e não 404.
+        TypedResults.Ok(await reader.GetForUserAndFilmAsync(principal.GetUserId(), catalogId, cancellationToken));
+
+    private static async Task<Results<Ok<PagedResponse<UserSummaryResponse>>, ValidationProblem>> GetFollowingWhoWatched(
+        string catalogId,
+        [AsParameters] PageQuery page,
+        ClaimsPrincipal principal,
+        UserSummaryReader reader,
+        CancellationToken cancellationToken)
+    {
+        if (page.Validate() is { } errors)
+        {
+            return TypedResults.ValidationProblem(errors);
+        }
+
+        return TypedResults.Ok(
+            await reader.GetFollowingWhoWatchedAsync(principal.GetUserId(), catalogId, page, cancellationToken));
     }
 }
