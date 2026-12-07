@@ -50,7 +50,8 @@ public class DiaryPositionTests
         var firstWatches = Rewatch.FirstWatchIds(
             [(alien, alien2020), (alien, alienUndated), (aliens, aliens2019)]);
 
-        Assert.Equal([alienUndated.Id, aliens2019.Id], firstWatches.Order());
-        Assert.DoesNotContain(alien2020.Id, firstWatches);
+        // Comparação como conjunto: Guids v7 gerados no mesmo milissegundo não têm ordem garantida
+        // entre si (só o milissegundo é ordenado; o resto é aleatório).
+        Assert.True(firstWatches.SetEquals([alienUndated.Id, aliens2019.Id]));
     }
 }

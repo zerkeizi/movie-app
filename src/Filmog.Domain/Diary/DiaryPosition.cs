@@ -3,7 +3,7 @@ namespace Filmog.Domain.Diary;
 /// <summary>
 /// Onde um Diary Entry fica na ordem do Diary (glossário): sem data primeiro, depois cronológico,
 /// e dentro do mesmo período o menos preciso antes (2015 → 2015-03 → 2015-03-10). Empates são
-/// desfeitos por quando o registro foi criado e, por fim, pelo id (Guid v7, ordenado no tempo).
+/// desfeitos por quando o registro foi criado e, por fim, pelo id (só para a ordem ser sempre a mesma).
 /// </summary>
 /// <remarks>
 /// "record struct": um valor pequeno, sem identidade, comparável. IComparable faz com que
