@@ -26,6 +26,7 @@ _Evite_: Watched at, viewing date, data do registro
 
 **Diary** (Diário):
 Todos os Diary Entries de um usuário, em ordem cronológica de Watch Date. Registros sem data vêm primeiro e, dentro de um mesmo período, o menos preciso vem antes (`2015` → `2015-03` → `2015-03-10`).
+Ao ser exibido, o Diary aparece na ordem inversa: do mais recente para o mais antigo, com os registros sem data por último.
 _Evite_: Histórico, log, timeline
 
 **Rewatch**:
