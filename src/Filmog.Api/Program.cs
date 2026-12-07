@@ -1,4 +1,5 @@
 using Filmog.Api.Auth;
+using Filmog.Api.Diary;
 using Filmog.Api.Errors;
 using Filmog.Api.Films;
 using Filmog.Api.Social;
@@ -115,6 +116,13 @@ builder.Services.AddHttpClient<IFilmCatalog, TmdbFilmCatalog>((serviceProvider, 
     // Os tempos vêm da configuração (Tmdb:Resilience) para que os testes usem valores curtos.
     .AddStandardResilienceHandler(builder.Configuration.GetSection("Tmdb:Resilience"));
 
+// ---------- Serviços da aplicação ----------
+
+// Scoped = uma instância por requisição, o mesmo tempo de vida do DbContext que eles recebem.
+// (Um singleton guardaria um DbContext para sempre e o compartilharia entre requisições: bug.)
+builder.Services.AddScoped<FilmRegistry>();
+builder.Services.AddScoped<DiaryEntryReader>();
+
 var app = builder.Build();
 
 // ---------- Pipeline HTTP (a ordem importa) ----------
@@ -133,5 +141,6 @@ app.MapHealthChecks("/health");
 app.MapAuthEndpoints();
 app.MapFollowEndpoints();
 app.MapFilmEndpoints();
+app.MapDiaryEndpoints();
 
 app.Run();

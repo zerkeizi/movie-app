@@ -8,8 +8,6 @@ namespace Filmog.Infrastructure.Persistence.Configurations;
 
 internal sealed class DiaryEntryConfiguration : IEntityTypeConfiguration<DiaryEntry>
 {
-    public const string UndatedEntryUniqueIndex = "ix_diary_entries_user_id_film_id_undated";
-
     public void Configure(EntityTypeBuilder<DiaryEntry> builder)
     {
         builder.ToTable("diary_entries", table =>
@@ -42,10 +40,17 @@ internal sealed class DiaryEntryConfiguration : IEntityTypeConfiguration<DiaryEn
         builder.HasOne<Film>().WithMany().HasForeignKey(entry => entry.FilmId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // Dois índices nas MESMAS colunas: por isso cada HasIndex recebe um nome (no modelo do EF),
+        // senão o segundo HasIndex devolveria o mesmo índice do primeiro.
+
         // No máximo um registro sem data por usuário e filme (índice único parcial do Postgres).
-        builder.HasIndex(entry => new { entry.UserId, entry.FilmId })
+        builder.HasIndex(entry => new { entry.UserId, entry.FilmId }, "UndatedEntryUnique")
             .IsUnique()
             .HasFilter("watched_on IS NULL")
-            .HasDatabaseName(UndatedEntryUniqueIndex);
+            .HasDatabaseName(DatabaseConstraints.UndatedDiaryEntryUnique);
+
+        // Índice geral: serve o Diary de um usuário (filtro por user_id, o prefixo) e o cálculo de
+        // Rewatch (user_id + film_id). Também atende a FK de user_id no ON DELETE CASCADE.
+        builder.HasIndex(entry => new { entry.UserId, entry.FilmId }, "UserFilm");
     }
 }

@@ -16,6 +16,9 @@ public sealed class DiaryEntry
     /// <summary>Quando o registro foi criado (ordena o Feed). Sempre em UTC.</summary>
     public DateTimeOffset CreatedAt { get; private set; }
 
+    /// <summary>Onde este registro fica na ordem do Diary.</summary>
+    public DiaryPosition Position => new(WatchDate, CreatedAt, Id);
+
     // Usado pelo EF Core ao carregar do banco.
     private DiaryEntry() { }
 

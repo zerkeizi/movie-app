@@ -53,3 +53,36 @@ GET {{Filmog.Api_HostAddress}}/films/search?query=alien&page=1
 GET {{Filmog.Api_HostAddress}}/films/348
 
 ###
+
+# Diary. Faça login antes (o cookie fica guardado). O catalogId precisa existir na TMDB.
+POST {{Filmog.Api_HostAddress}}/diary-entries
+Content-Type: application/json
+
+{
+  "catalogId": "348",
+  "watchDate": { "year": 2024, "month": 5 },
+  "rating": 4.5,
+  "review": "Ainda assusta."
+}
+
+###
+
+# PUT manda o registro inteiro: os três campos são obrigatórios (null apaga o valor).
+PUT {{Filmog.Api_HostAddress}}/diary-entries/<id>
+Content-Type: application/json
+
+{
+  "watchDate": { "year": 2024, "month": 5, "day": 12 },
+  "rating": null,
+  "review": "Ainda assusta."
+}
+
+###
+
+DELETE {{Filmog.Api_HostAddress}}/diary-entries/<id>
+
+###
+
+GET {{Filmog.Api_HostAddress}}/users/ana_souza/diary?page=1&pageSize=20
+
+###

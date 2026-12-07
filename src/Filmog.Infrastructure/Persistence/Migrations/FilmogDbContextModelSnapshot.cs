@@ -70,10 +70,13 @@ namespace Filmog.Infrastructure.Persistence.Migrations
                     b.HasIndex("FilmId")
                         .HasDatabaseName("ix_diary_entries_film_id");
 
-                    b.HasIndex("UserId", "FilmId")
+                    b.HasIndex(new[] { "UserId", "FilmId" }, "UndatedEntryUnique")
                         .IsUnique()
                         .HasDatabaseName("ix_diary_entries_user_id_film_id_undated")
                         .HasFilter("watched_on IS NULL");
+
+                    b.HasIndex(new[] { "UserId", "FilmId" }, "UserFilm")
+                        .HasDatabaseName("ix_diary_entries_user_id_film_id");
 
                     b.ToTable("diary_entries", null, t =>
                         {
