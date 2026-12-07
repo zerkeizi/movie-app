@@ -240,6 +240,11 @@ namespace Filmog.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_users_normalized_user_name");
 
+                    b.HasIndex("UserName")
+                        .HasDatabaseName("ix_users_user_name_prefix");
+
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("UserName"), new[] { "varchar_pattern_ops" });
+
                     b.ToTable("users", (string)null);
                 });
 

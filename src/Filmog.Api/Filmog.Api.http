@@ -86,3 +86,21 @@ DELETE {{Filmog.Api_HostAddress}}/diary-entries/<id>
 GET {{Filmog.Api_HostAddress}}/users/ana_souza/diary?page=1&pageSize=20
 
 ###
+
+# Perfil e listas (públicos; logado, cada usuário vem com "isFollowing").
+GET {{Filmog.Api_HostAddress}}/users/ana_souza
+
+###
+
+GET {{Filmog.Api_HostAddress}}/users/ana_souza/followers?page=1&pageSize=20
+
+###
+
+GET {{Filmog.Api_HostAddress}}/users/ana_souza/following
+
+###
+
+# Busca por prefixo do username.
+GET {{Filmog.Api_HostAddress}}/users?query=ana
+
+###

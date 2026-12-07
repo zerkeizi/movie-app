@@ -3,6 +3,7 @@ using Filmog.Api.Diary;
 using Filmog.Api.Errors;
 using Filmog.Api.Films;
 using Filmog.Api.Social;
+using Filmog.Api.Users;
 using Filmog.Domain.Films;
 using Filmog.Infrastructure.Identity;
 using Filmog.Infrastructure.Persistence;
@@ -122,6 +123,7 @@ builder.Services.AddHttpClient<IFilmCatalog, TmdbFilmCatalog>((serviceProvider, 
 // (Um singleton guardaria um DbContext para sempre e o compartilharia entre requisições: bug.)
 builder.Services.AddScoped<FilmRegistry>();
 builder.Services.AddScoped<DiaryEntryReader>();
+builder.Services.AddScoped<UserSummaryReader>();
 
 var app = builder.Build();
 
@@ -142,5 +144,6 @@ app.MapAuthEndpoints();
 app.MapFollowEndpoints();
 app.MapFilmEndpoints();
 app.MapDiaryEndpoints();
+app.MapUserEndpoints();
 
 app.Run();

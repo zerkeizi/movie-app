@@ -19,6 +19,12 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         // O Identity dá nomes fixos a estes índices ("UserNameIndex", "EmailIndex").
         builder.HasIndex(user => user.NormalizedUserName).HasDatabaseName("ix_users_normalized_user_name");
         builder.HasIndex(user => user.NormalizedEmail).HasDatabaseName("ix_users_normalized_email");
+
+        // Busca por prefixo (user_name LIKE 'ana%'). Com a collation do banco (en_US.utf8), um btree
+        // comum não serve para LIKE; o operator class varchar_pattern_ops compara byte a byte e serve.
+        builder.HasIndex(user => user.UserName)
+            .HasDatabaseName("ix_users_user_name_prefix")
+            .HasOperators("varchar_pattern_ops");
     }
 }
 
